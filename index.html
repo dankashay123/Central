@@ -80,6 +80,8 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .rowtxt{flex:1;min-width:0}
 .rowname{font-variant-numeric:lining-nums;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowmeta{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onmenu{flex:none;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#17150f;background:var(--gold);border-radius:6px;padding:4px 6px}
+.secthead h3 small{display:block;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);margin-top:2px}
 .star{flex:none;color:var(--gold2);font-size:16px;opacity:.9}
 .chev{flex:none;color:var(--dim)}
 .empty{text-align:center;color:var(--muted);padding:50px 30px;font-size:14px;line-height:1.6}
@@ -261,6 +263,7 @@ nav.tabs button.on{color:var(--gold2)}
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SECT = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+  DRINKS.sort((a, b) => (a.now || 99) - (b.now || 99));   // current-menu drinks lead their section
   DRINKS.forEach((d, k) => { d.id = k; d.slug = d.n.toLowerCase().replace(/[^a-z0-9]+/g, "-"); });
 
   /* ---------- glass + spirit normalisation ---------- */
@@ -333,7 +336,7 @@ nav.tabs button.on{color:var(--gold2)}
 
   /* ---------- search ---------- */
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  DRINKS.forEach(d => d.hay = norm([d.n, d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" ")));
+  DRINKS.forEach(d => d.hay = norm([d.n, d.aka || "", d.now ? "on menu current" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" ")));
   $("#q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); renderSpecs(); });
 
   function filtered() {
@@ -351,7 +354,7 @@ nav.tabs button.on{color:var(--gold2)}
     return `<button class="row" data-id="${d.id}">
       <span class="glyph">${glyph(d)}</span>
       <span class="rowtxt"><div class="rowname">${esc(d.n)}</div><div class="rowmeta">${esc(ings || d.g)}</div></span>
-      ${favs.has(d.slug) ? '<span class="star">★</span>' : ""}
+      ${d.now ? '<span class="onmenu">On Menu</span>' : ""}${favs.has(d.slug) ? '<span class="star">★</span>' : ""}
       <svg class="chev" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 2 6 6-6 6"/></svg>
     </button>`;
   }
@@ -360,7 +363,7 @@ nav.tabs button.on{color:var(--gold2)}
     return SECTIONS.map(s => {
       const items = list.filter(d => d.s === s.id);
       if (!items.length) return "";
-      return `<div class="sect"><div class="secthead"><h3>${s.name}</h3><span>${items.length}</span></div>
+      return `<div class="sect"><div class="secthead"><h3>${s.name}${s.desc ? `<small>${s.desc}</small>` : ""}</h3><span>${items.length}</span></div>
         <div class="list">${items.map(rowHTML).join("")}</div></div>`;
     }).join("");
   }
@@ -423,6 +426,8 @@ nav.tabs button.on{color:var(--gold2)}
     const tags = [
       ["Glass", d.g],
       ["Method", d.m],
+      ...(d.now ? [["Status", "On the menu now"]] : []),
+      ...(d.aka ? [["Spec sheet name", d.aka]] : []),
       ...(d.mo ? [["Monthly", d.mo]] : [])
     ].map(([k, v]) => `<span class="tag"><b>${k}</b>${esc(v)}</span>`).join("");
     return `<div class="tags">${tags}</div>
