@@ -25,3 +25,12 @@ Several drinks appeared on more than one binder sheet with different specs. The 
 - **English Sour** lists ".5oz Angostura Bitters." That's correct if it's an Angostura sour, but worth confirming.
 - **Phil Collins** came from the oldest zero-proof page. The photo splits it across columns, but it reads as 1 lime, 1 lemon, 1 simple, top soda, highball, lime wheel.
 - The **Kissed by Fire** and **Summer Blaze** syrups are in Prep, but their cocktail specs weren't in the photos.
+
+## Current menu vs. spec sheets (added after the menu photos)
+The **Current Menu** sections (Craft Creations, Signature Cocktails, Zero Proof) follow the printed menu. Everything else is in the **Archive**.
+- **Oopsie Daisy:** the menu says Gordon's Gin. Amounts come from the binder (Crater Lake) spec.
+- **She's a Dancer:** the menu says vanilla-infused Tito's (the binder says Ketel One).
+- **Old Fashioned:** the menu says turbinado (the Iconic sheet says simple).
+- **Swipe Right:** the menu says lemon ginger tea. **The amount isn't written down anywhere.**
+- **Hot Honey Margarita** and **Pretty In Pink:** no measurements anywhere. Hot Honey now offers mango or peach purée.
+- **Lychee Spritz:** the menu adds N/A sparkling blanc. **Spicy Margarita:** the menu adds agave.

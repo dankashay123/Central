@@ -82,6 +82,10 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .rowmeta{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .onmenu{flex:none;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#17150f;background:var(--gold);border-radius:6px;padding:4px 6px}
 .secthead h3 small{display:block;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.archdiv{display:flex;align-items:center;gap:12px;margin:36px 18px 0;text-align:center}
+.archdiv i{flex:1;height:1px;background:var(--gold);opacity:.45}
+.archdiv span{font-size:11px;color:var(--dim);letter-spacing:1px;line-height:1.5}
+.archdiv b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--gold2);letter-spacing:4px;text-transform:uppercase}
 .star{flex:none;color:var(--gold2);font-size:16px;opacity:.9}
 .chev{flex:none;color:var(--dim)}
 .empty{text-align:center;color:var(--muted);padding:50px 30px;font-size:14px;line-height:1.6}
@@ -264,7 +268,7 @@ nav.tabs button.on{color:var(--gold2)}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SECT = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
   DRINKS.sort((a, b) => (a.now || 99) - (b.now || 99));   // current-menu drinks lead their section
-  DRINKS.forEach((d, k) => { d.id = k; d.slug = d.n.toLowerCase().replace(/[^a-z0-9]+/g, "-"); });
+  DRINKS.forEach((d, k) => { d.id = k; d.slug = (d.s + "-" + d.n).toLowerCase().replace(/[^a-z0-9]+/g, "-"); });
 
   /* ---------- glass + spirit normalisation ---------- */
   const GLASSES = [
@@ -324,7 +328,8 @@ nav.tabs button.on{color:var(--gold2)}
   /* ---------- section chips ---------- */
   function chipsHTML(active) {
     return [`<button class="chip ${active === "all" ? "on" : ""}" data-sec="all">All</button>`]
-      .concat(SECTIONS.map(s => `<button class="chip ${active === s.id ? "on" : ""}" data-sec="${s.id}">${s.short}</button>`)).join("");
+      .concat(SECTIONS.filter(s => !s.archive).map(s => `<button class="chip ${active === s.id ? "on" : ""}" data-sec="${s.id}">${s.short}</button>`))
+      .concat(`<button class="chip ${active === "archive" ? "on" : ""}" data-sec="archive">Archive</button>`).join("");
   }
   $("#secChips").innerHTML = chipsHTML("all");
   $("#secChips").addEventListener("click", e => {
@@ -339,10 +344,16 @@ nav.tabs button.on{color:var(--gold2)}
   DRINKS.forEach(d => d.hay = norm([d.n, d.aka || "", d.now ? "on menu current" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" ")));
   $("#q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); renderSpecs(); });
 
+  function inSec(d, sec) {
+    if (sec === "all") return true;
+    if (sec === "now") return !SECT[d.s].archive;
+    if (sec === "archive") return !!SECT[d.s].archive;
+    return d.s === sec;
+  }
   function filtered() {
     const terms = state.q.split(/\s+/).filter(Boolean);
     return DRINKS.filter(d =>
-      (state.sec === "all" || d.s === state.sec) &&
+      inSec(d, state.sec) &&
       terms.every(t => d.hay.includes(t)) &&
       (!state.spirits.size || state.spirits.has(d.sp)) &&
       (!state.glasses.size || state.glasses.has(glassOf(d))) &&
@@ -350,7 +361,9 @@ nav.tabs button.on{color:var(--gold2)}
   }
 
   function rowHTML(d) {
-    const ings = d.i.filter(x => /^\d*\.?\d+$/.test(x[0]) && x[2] !== "ea").slice(0, 3).map(x => x[1]).join(" · ");
+    let ings = d.i.filter(x => /^\d*\.?\d+$/.test(x[0]) && x[2] !== "ea");
+    if (!ings.length) ings = d.i.filter(x => x[0] === "—");
+    ings = ings.slice(0, 3).map(x => x[1]).join(" · ");
     return `<button class="row" data-id="${d.id}">
       <span class="glyph">${glyph(d)}</span>
       <span class="rowtxt"><div class="rowname">${esc(d.n)}</div><div class="rowmeta">${esc(ings || d.g)}</div></span>
@@ -360,10 +373,12 @@ nav.tabs button.on{color:var(--gold2)}
   }
 
   function groupedHTML(list) {
+    let divided = false;
     return SECTIONS.map(s => {
       const items = list.filter(d => d.s === s.id);
       if (!items.length) return "";
-      return `<div class="sect"><div class="secthead"><h3>${s.name}${s.desc ? `<small>${s.desc}</small>` : ""}</h3><span>${items.length}</span></div>
+      const div = s.archive && !divided ? (divided = true, `<div class="archdiv"><i></i><span><b>Archive</b>Every drink we've ever had, for reference</span><i></i></div>`) : "";
+      return div + `<div class="sect"><div class="secthead"><h3>${s.name}${s.desc ? `<small>${s.desc}</small>` : ""}</h3><span>${items.length}</span></div>
         <div class="list">${items.map(rowHTML).join("")}</div></div>`;
     }).join("");
   }
@@ -447,7 +462,7 @@ nav.tabs button.on{color:var(--gold2)}
         <button class="favbtn ${on ? "on" : ""}" id="favToggle">${on ? "★ Saved" : "☆ Save"}</button>
         <button class="closebtn" aria-label="Close" id="closeDetail"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
       </div>
-      <div class="dhead"><span class="label">${SECT[d.s].name} · ${esc(d.sp)}</span><h1 class="dname">${esc(d.n)}</h1></div>
+      <div class="dhead"><span class="label">${SECT[d.s].archive ? "Archive · " : ""}${SECT[d.s].name} · ${esc(d.sp)}</span><h1 class="dname">${esc(d.n)}</h1></div>
       <div class="orn"><i></i>✦<i></i></div>
       ${specBody(d)}`;
     $("#closeDetail").onclick = () => closeSheets(true);
@@ -495,8 +510,8 @@ nav.tabs button.on{color:var(--gold2)}
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.v); });
 
   /* ---------- study ---------- */
-  const study = { sec: "all", deck: [], i: 0, known: 0 };
-  $("#studyChips").innerHTML = chipsHTML("all").replace('data-sec="all">All<', 'data-sec="all">All<') +
+  const study = { sec: "now", deck: [], i: 0, known: 0 };
+  $("#studyChips").innerHTML = `<button class="chip on" data-sec="now">Current Menu</button>` + chipsHTML("").replace('data-sec="all">All<', 'data-sec="all">Everything<') +
     `<button class="chip" data-sec="favs">★ Favorites</button>`;
   $("#studyChips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
@@ -505,8 +520,8 @@ nav.tabs button.on{color:var(--gold2)}
     newDeck();
   });
   function newDeck() {
-    let pool = DRINKS.filter(d => study.sec === "all" ? true : study.sec === "favs" ? favs.has(d.slug) : d.s === study.sec);
-    pool = pool.filter(d => d.i.some(x => /\d/.test(x[0])));   // skip drinks with no measurements
+    let pool = DRINKS.filter(d => study.sec === "favs" ? favs.has(d.slug) : inSec(d, study.sec));
+    pool = pool.filter(d => d.now || d.i.some(x => /\d/.test(x[0])));   // skip archive drinks with no measurements
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [pool[k], pool[j]] = [pool[j], pool[k]]; }
     Object.assign(study, { deck: pool, i: 0, known: 0 });
     renderCard();
