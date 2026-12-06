@@ -24,6 +24,8 @@ window.SECTIONS = [
   { id: "new",  name: "New Cocktail Menu",      short: "New Menu",        archive: true },
   { id: "ss26", name: "Spring / Summer 2026",   short: "Spring/Summer",   archive: true },
   { id: "fw",   name: "Past Fall & Winter",     short: "Fall/Winter",     archive: true },
+  { id: "sp24", name: "Spring 2024", short: "Spring '24", archive: true },
+  { id: "dess", name: "Dessert Drinks", short: "Dessert", archive: true },
   { id: "mo",   name: "Monthly Features",       short: "Monthly",         archive: true },
   { id: "orig", name: "Original Signatures",    short: "Originals",       archive: true },
   { id: "past", name: "Past Menu",              short: "Past Menu",       archive: true },
@@ -225,6 +227,31 @@ window.DRINKS = [
   { n: "Mustache Ride", s: "fw", sp: "Whiskey", g: "Rocks glass w/ big cube", m: "Stirred",
     i: [["4 dash", "Angostura Bitters"], [".5", "Fall Syrup"], ["2", "High West Bourbon"]],
     p: ["Add bitters, fall syrup & bourbon to a mixing glass with ice", "Stir and strain into a rocks glass over a big cube", "Burn the cinnamon stick for the garnish"], gar: "Orange peel & burnt cinnamon stick" },
+
+  /* ───────── SPRING 2024 ───────── */
+  { n: "There's No Thyme!", s: "sp24", sp: "Gin", g: "Highball glass", m: "Shaken",
+    i: [["1.5", "Thyme-infused Suntory Roku Gin"], ["2", "Watermelon Juice"], ["1", "Grapefruit Juice"], [".5", "Simple Syrup"], ["Pinch", "Salt"]],
+    p: ["Add gin, watermelon juice, grapefruit juice, simple syrup & a pinch of salt to a tin with ice", "Shake and strain into a highball glass"], gar: "Watermelon cube & thyme sprig" },
+  { n: "Swizz Army Knife", s: "sp24", sp: "Rum", g: "Tiki mug", m: "Shaken",
+    i: [["1.5", "Jung & Wulf Rum"], [".5", "Lime Juice"], [".5", "Lemon Juice"], [".75", "Pineapple Clove Cordial"], [".25", "DeGroff Amaro"], ["1", "Pineapple Juice"], ["Top", "Crushed Ice & Angostura Bitters"]],
+    p: ["Add rum, lime juice, lemon juice, pineapple clove cordial, amaro & pineapple juice to a tin with ice", "Shake and strain into a tiki mug", "Top with crushed ice & Angostura bitters"], gar: "Pineapple chunk & mint sprig" },
+  { n: "The Pom-Pom", s: "sp24", sp: "Vodka", g: "Hurricane glass", m: "Shaken",
+    i: [["1.5", "Wheatley Vodka"], [".5", "Lime Juice"], [".5", "Lemon Juice"], ["1", "Pineapple Juice"], [".75", "PAMA Liqueur"], [".5", "Giffard Orgeat"]],
+    p: ["Add vodka, lime juice, lemon juice, pineapple, PAMA & orgeat to a tin with ice", "Shake and strain into a hurricane glass"], gar: "Pomegranate seeds & pineapple leaf" },
+  { n: "Peach Tree Sweet Tea", s: "sp24", sp: "Whiskey", g: "Highball glass", m: "Built",
+    i: [["1.5", "Larceny Bourbon"], [".75", "Giffard Peach"], [".5", "Lemon Juice"], ["Top", "Snapple Sweet Tea"]],
+    p: ["Build bourbon, Giffard Peach & lemon juice in a highball glass with ice", "Top with Snapple sweet tea"], gar: "Mint sprig & peach slice" },
+  { n: "Mango Picante", s: "sp24", sp: "Tequila", g: "Rocks glass w/ salt rim", m: "Shaken",
+    i: [["1.5", "Cantera Negra Blanco Tequila"], ["2 dash", "Fire Tincture"], ["2", "Mango Purée"], [".75", "Lime Juice"], [".5", "Triple Sec"], [".25", "Simple Syrup"]],
+    p: ["Rim a rocks glass with salt", "Add tequila, fire tincture, mango purée, lime juice, triple sec & simple syrup to a tin with ice", "Shake and strain into the salted glass"], gar: "Lime wheel & rosemary sprig" },
+
+  /* ───────── DESSERT DRINKS ───────── */
+  { n: "Espresso Martini", s: "dess", sp: "Vodka", g: "Coupe glass", m: "Shaken",
+    i: [["1.5", "Tito's Vodka"], [".5", "Bailey's"], [".5", "Kahlúa"], [".5", "Godiva White Chocolate Liqueur"], ["1 shot", "Espresso"]],
+    p: ["Add vodka, Bailey's, Kahlúa, Godiva & espresso to a tin with ice", "Shake and strain into a coupe glass"], gar: "3 coffee beans" },
+  { n: "Speaking Spanglish", s: "dess", sp: "Tequila", g: "Snifter w/ sugar rim", m: "Built",
+    i: [[".5", "151 Rum (to flame)"], ["1.5", "Herradura Reposado"], [".75", "Kahlúa"], [".5", "Grandeza Orange Liqueur"], [".5", "Simple Syrup"], ["2 shots", "Espresso"], ["Top", "Whipped Cream"]],
+    p: ["Rim a snifter with sugar and pour in ½ oz 151", "Light it on fire and rotate the glass, tossing in ground cinnamon", "Snuff the flame with the bottom of a shaker", "Add tequila, Kahlúa, Grandeza & simple syrup", "Top with 2 shots of espresso and whipped cream"], gar: "Ground cinnamon & cinnamon stick" },
 
   /* ───────── MONTHLY FEATURES ───────── */
   { n: "Situationship", s: "cc", now: 5, sp: "Vodka", g: "Coupe glass", m: "Shaken", mo: "February",

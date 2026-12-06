@@ -92,7 +92,30 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .chev{flex:none;color:var(--dim)}
 .empty{text-align:center;color:var(--muted);padding:50px 30px;font-size:14px;line-height:1.6}
 .empty .big{font-family:var(--serif);font-size:24px;color:var(--gold2);margin-bottom:6px}
-.count{padding:4px 18px 0;font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+.count{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0;font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+.newbtn{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold2);padding:6px 0}
+.headbtns{display:flex;gap:8px}
+/* editor */
+.ed{padding:0 16px}
+.ed h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:6px 2px 4px}
+.fld{display:block;margin:14px 0 0}
+.fld>span{display:block;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin:0 2px 6px}
+.fld input,.fld select,.fld textarea,.erow input,.erow select{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font:16px var(--sans);padding:11px 12px;-webkit-appearance:none;appearance:none}
+.fld textarea{min-height:150px;line-height:1.45;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.erow input:focus,.erow select:focus{outline:none;border-color:var(--gold)}
+.two{display:flex;gap:10px}.two .fld{flex:1;min-width:0}
+.erow{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.erow .e-a{width:76px;flex:none;text-align:center}
+.erow .e-u{width:64px;flex:none;padding:11px 6px;text-align:center}
+.erow .e-it{flex:1;min-width:0}
+.erow .e-del{flex:none;width:36px;height:44px;color:var(--dim);font-size:22px}
+.addrow{width:100%;height:44px;border:1px dashed var(--line);border-radius:12px;color:var(--gold2);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.hint{font-size:12px;color:var(--dim);line-height:1.45;margin:6px 2px 0}
+.danger{display:block;margin:18px auto 0;color:#c98a7a;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:8px}
+.backup{margin:28px 12px 0;padding:16px;background:var(--bg2);border:1px solid #2c2a26;border-radius:16px}
+.backup b{display:block;font-family:var(--serif);font-size:22px;font-weight:600}
+.backup p{margin:4px 0 12px;font-size:13px;color:var(--muted);line-height:1.45}
+.backup .two .btn{height:44px;font-size:12px}
 
 /* ── Sheet (detail / filters) ── */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -262,6 +285,12 @@ nav.tabs button.on{color:var(--gold2)}
     <h2 class="title">Favorites</h2>
     <p class="sub">Drinks you've starred. They're saved on this phone.</p>
     <div id="favList"></div>
+    <div class="backup">
+      <b>Backup</b>
+      <p>Your favorites and spec edits are saved on this phone and kept through app updates. Save a backup file to move them to a new phone or restore them if they're ever lost.</p>
+      <div class="two"><button class="btn" id="bkSave">Save backup</button><button class="btn" id="bkLoad">Restore</button></div>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    </div>
   </section>
 
   <!-- STUDY -->
@@ -292,6 +321,7 @@ nav.tabs button.on{color:var(--gold2)}
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="detail" role="dialog" aria-modal="true"></div>
 <div class="sheet" id="filters" role="dialog" aria-modal="true"></div>
+<div class="sheet" id="editor" role="dialog" aria-modal="true"></div>
 
 <script src="data.js"></script>
 <script src="menu.js"></script>
@@ -300,8 +330,52 @@ nav.tabs button.on{color:var(--gold2)}
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const SECT = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+
+  /* ---------- storage: localStorage, mirrored to IndexedDB so data survives updates ---------- */
+  const SAVED = ["favs", "edits", "added", "prices"];
+  let dbp;
+  const db = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("central-bible", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const idbPut = (k, v) => db().then(d => d.transaction("kv", "readwrite").objectStore("kv").put(v, k)).catch(() => {});
+  const idbAll = () => db().then(d => new Promise(res => {
+    const out = {}, c = d.transaction("kv").objectStore("kv").openCursor();
+    c.onsuccess = () => { const x = c.result; if (x) { out[x.key] = x.value; x.continue(); } else res(out); };
+    c.onerror = () => res(out);
+  })).catch(() => ({}));
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (SAVED.includes(k)) idbPut(k, JSON.stringify(v)); }
+  };
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  // If iOS cleared one copy, restore it from the other.
+  idbAll().then(saved => {
+    let restored = false;
+    SAVED.forEach(k => {
+      const local = localStorage.getItem(k);
+      if (local == null && saved[k] != null) { try { localStorage.setItem(k, saved[k]); restored = true; } catch {} }
+      else if (local != null && saved[k] !== local) idbPut(k, local);
+    });
+    if (restored && !sessionStorage.getItem("restored")) { sessionStorage.setItem("restored", "1"); location.reload(); }
+  });
+
+  /* ---------- drinks + your edits ---------- */
+  const PICK = d => ({ n: d.n, s: d.s, sp: d.sp, g: d.g, m: d.m, i: d.i, p: d.p, gar: d.gar });
+  const clone = o => JSON.parse(JSON.stringify(o));
   DRINKS.sort((a, b) => (a.now || 99) - (b.now || 99));   // current-menu drinks lead their section
-  DRINKS.forEach((d, k) => { d.id = k; d.slug = (d.s + "-" + d.n).toLowerCase().replace(/[^a-z0-9]+/g, "-"); });
+  const edits = store.get("edits", {});
+  DRINKS.forEach(d => {
+    d.slug = (d.s + "-" + d.n).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    d.orig = clone(PICK(d));
+    if (edits[d.slug]) Object.assign(d, edits[d.slug], { edited: true });
+  });
+  store.get("added", []).forEach(a => DRINKS.push(Object.assign(a, { custom: true })));
+  DRINKS.forEach(d => { if (!SECT[d.s]) d.s = "past"; });
+  const reindex = () => DRINKS.forEach((d, k) => d.id = k);
+  reindex();
+  const saveEdits = () => { store.set("edits", edits); store.set("added", DRINKS.filter(d => d.custom).map(d => ({ slug: d.slug, ...PICK(d) }))); };
 
   /* ---------- glass + spirit normalisation ---------- */
   const GLASSES = [
@@ -309,7 +383,7 @@ nav.tabs button.on{color:var(--gold2)}
     ["Martini", /martini/i], ["Nick & Nora", /nick/i], ["Wine", /wine/i], ["Flute", /flute/i],
     ["Snifter", /snifter/i], ["Mug / Toddy", /mug|toddy|cup/i], ["Other", /./]
   ];
-  const glassOf = d => GLASSES.find(([, r]) => r.test(d.g))[0];
+  const glassOf = d => (GLASSES.find(([, r]) => r.test(d.g || "")) || ["Other"])[0];
   const methodOf = d => /shaken/i.test(d.m) ? "Shaken" : /stirred/i.test(d.m) ? "Stirred" : "Built";
   const SPIRITS = ["Vodka", "Gin", "Tequila", "Mezcal", "Whiskey", "Rum", "Brandy", "Aperitivo", "Liqueur", "Zero Proof"];
 
@@ -348,10 +422,6 @@ nav.tabs button.on{color:var(--gold2)}
   }
 
   /* ---------- storage ---------- */
-  const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-  };
   let favs = new Set(store.get("favs", []));
   const saveFavs = () => store.set("favs", [...favs]);
 
@@ -374,7 +444,9 @@ nav.tabs button.on{color:var(--gold2)}
 
   /* ---------- search ---------- */
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  DRINKS.forEach(d => d.hay = norm([d.n, d.aka || "", d.now ? "on menu current" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" ")));
+  const onMenu = d => !SECT[d.s].archive;
+  const index = d => d.hay = norm([d.n, d.aka || "", onMenu(d) ? "on menu current" : "", d.edited || d.custom ? "edited" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" "));
+  DRINKS.forEach(index);
   $("#q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); renderSpecs(); });
 
   function inSec(d, sec) {
@@ -400,7 +472,7 @@ nav.tabs button.on{color:var(--gold2)}
     return `<button class="row" data-id="${d.id}">
       <span class="glyph">${glyph(d)}</span>
       <span class="rowtxt"><div class="rowname">${esc(d.n)}</div><div class="rowmeta">${esc(ings || d.g)}</div></span>
-      ${d.now ? '<span class="onmenu">On Menu</span>' : ""}${favs.has(d.slug) ? '<span class="star">★</span>' : ""}
+      ${onMenu(d) ? '<span class="onmenu">On Menu</span>' : ""}${favs.has(d.slug) ? '<span class="star">★</span>' : ""}
       <svg class="chev" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 2 6 6-6 6"/></svg>
     </button>`;
   }
@@ -421,7 +493,7 @@ nav.tabs button.on{color:var(--gold2)}
     const active = state.spirits.size + state.glasses.size + state.methods.size;
     $("#filterBtn").classList.toggle("active", active > 0);
     $("#specList").innerHTML = list.length
-      ? `<div class="count">${list.length} drink${list.length === 1 ? "" : "s"}</div>` + groupedHTML(list)
+      ? `<div class="count"><span>${list.length} drink${list.length === 1 ? "" : "s"}</span><button class="newbtn" data-new>+ New drink</button></div>` + groupedHTML(list)
       : `<div class="empty"><div class="big">Nothing poured</div>No drinks match your search or filters.</div>`;
   }
 
@@ -434,6 +506,7 @@ nav.tabs button.on{color:var(--gold2)}
   document.addEventListener("click", e => {
     const r = e.target.closest(".row[data-id], [data-open]");
     if (r) { openDrink(DRINKS[+(r.dataset.id ?? r.dataset.open)]); return; }
+    if (e.target.closest("[data-new]")) { openEditor(null); return; }
     const p = e.target.closest("[data-prep]");
     if (p) { e.preventDefault(); closeSheets(true); goPrep(p.dataset.prep); }
   });
@@ -446,6 +519,10 @@ nav.tabs button.on{color:var(--gold2)}
     scrim.classList.add("on"); sheet.classList.add("on");
     document.body.style.overflow = "hidden";
     history.pushState({ sheet: sheet.id }, "");
+  }
+  function swap(sheet) {   // replace the open sheet without touching history
+    if (openSheet !== sheet) { openSheet.classList.remove("on"); sheet.classList.add("on"); openSheet = sheet; }
+    sheet.scrollTop = 0;
   }
   function closeSheets(fromCode) {
     if (!openSheet) return;
@@ -474,7 +551,8 @@ nav.tabs button.on{color:var(--gold2)}
     const tags = [
       ["Glass", d.g],
       ["Method", d.m],
-      ...(d.now ? [["Status", "On the menu now"]] : []),
+      ...(onMenu(d) ? [["Status", "On the menu now"]] : []),
+      ...(d.custom ? [["Added", "By you"]] : d.edited ? [["Edited", "Your version"]] : []),
       ...(d.aka ? [["Spec sheet name", d.aka]] : []),
       ...(d.mo ? [["Monthly", d.mo]] : [])
     ].map(([k, v]) => `<span class="tag"><b>${k}</b>${esc(v)}</span>`).join("");
@@ -492,20 +570,21 @@ nav.tabs button.on{color:var(--gold2)}
     const on = favs.has(d.slug);
     sh.innerHTML = `<div class="grab"></div>
       <div class="sheethead">
-        <button class="favbtn ${on ? "on" : ""}" id="favToggle">${on ? "★ Saved" : "☆ Save"}</button>
+        <div class="headbtns"><button class="favbtn ${on ? "on" : ""}" id="favToggle">${on ? "★ Saved" : "☆ Save"}</button><button class="favbtn" id="editDrink">✎ Edit</button></div>
         <button class="closebtn" aria-label="Close" id="closeDetail"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
       </div>
       <div class="dhead"><span class="label">${SECT[d.s].archive ? "Archive · " : ""}${SECT[d.s].name} · ${esc(d.sp)}</span><h1 class="dname">${esc(d.n)}</h1></div>
       <div class="orn"><i></i>✦<i></i></div>
       ${specBody(d)}`;
     $("#closeDetail").onclick = () => closeSheets(true);
+    $("#editDrink").onclick = () => openEditor(d);
     $("#favToggle").onclick = e => {
       favs.has(d.slug) ? favs.delete(d.slug) : favs.add(d.slug); saveFavs();
       const b = e.currentTarget, now = favs.has(d.slug);
       b.classList.toggle("on", now); b.textContent = now ? "★ Saved" : "☆ Save";
       renderSpecs(); renderFavs();
     };
-    if (openSheet !== sh) { if (openSheet) closeSheets(true); show(sh); } else sh.scrollTop = 0;
+    if (!openSheet) show(sh); else swap(sh);
   }
 
   /* ---------- filters ---------- */
@@ -554,7 +633,7 @@ nav.tabs button.on{color:var(--gold2)}
   });
   function newDeck() {
     let pool = DRINKS.filter(d => study.sec === "favs" ? favs.has(d.slug) : inSec(d, study.sec));
-    pool = pool.filter(d => d.now || d.i.some(x => /\d/.test(x[0])));   // skip archive drinks with no measurements
+    pool = pool.filter(d => onMenu(d) || d.i.some(x => /\d/.test(x[0])));   // skip archive drinks with no measurements
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [pool[k], pool[j]] = [pool[j], pool[k]]; }
     Object.assign(study, { deck: pool, i: 0, known: 0 });
     renderCard();
@@ -646,6 +725,86 @@ nav.tabs button.on{color:var(--gold2)}
     $("#mcount").textContent = total + " item" + (total === 1 ? "" : "s");
     $("#menuList").innerHTML = html ? html + `<div class="foot">Central · Bar + Restaurant</div>` : `<div class="empty"><div class="big">Not on the menu</div>Nothing matches your search.</div>`;
   }
+
+  /* ---------- editor ---------- */
+  const METHODS = ["Shaken", "Stirred", "Built", "Shaken or Stirred"];
+  function erow([a, it, u] = ["", ""]) {
+    return `<div class="erow"><input class="e-a" value="${esc(a === "—" ? "" : a)}" placeholder="1.5" inputmode="text" autocomplete="off">
+      <select class="e-u"><option value="">oz</option><option value="ea" ${u === "ea" ? "selected" : ""}>each</option></select>
+      <input class="e-it" value="${esc(it)}" placeholder="Ingredient" autocomplete="off"><button class="e-del" aria-label="Remove">×</button></div>`;
+  }
+  function openEditor(d) {
+    const sh = $("#editor"), x = d ? clone(PICK(d)) : { n: "", s: state.sec in SECT ? state.sec : "cc", sp: "Vodka", g: "", m: "Shaken", i: [["", ""]], p: [], gar: "" };
+    const opt = (list, cur) => (list.includes(cur) ? list : [cur, ...list]).map(o => `<option ${o === cur ? "selected" : ""}>${esc(o)}</option>`).join("");
+    sh.innerHTML = `<div class="grab"></div>
+      <div class="sheethead"><span class="label" style="font-size:12px">${d ? "Edit spec" : "New drink"}</span>
+        <button class="closebtn" aria-label="Close" id="edClose"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="m2 2 10 10M12 2 2 12"/></svg></button></div>
+      <div class="ed">
+        <label class="fld"><span>Name</span><input id="e-n" value="${esc(x.n)}" placeholder="Drink name" autocomplete="off"></label>
+        <label class="fld"><span>Section</span><select id="e-s">${SECTIONS.map(s => `<option value="${s.id}" ${s.id === x.s ? "selected" : ""}>${s.archive ? "Archive · " : ""}${esc(s.name)}</option>`).join("")}</select></label>
+        <div class="two"><label class="fld"><span>Base spirit</span><select id="e-sp">${opt(SPIRITS, x.sp)}</select></label>
+          <label class="fld"><span>Method</span><select id="e-m">${opt(METHODS, x.m)}</select></label></div>
+        <label class="fld"><span>Glass</span><input id="e-g" value="${esc(x.g)}" placeholder="Coupe glass" autocomplete="off"></label>
+        <div class="fld"><span>Build</span><div id="e-rows">${(x.i.length ? x.i : [["", ""]]).map(erow).join("")}</div>
+          <button class="addrow" id="e-add">+ Add ingredient</button>
+          <p class="hint">Numbers are ounces (.75, 1.5). Pick “each” for counts like egg whites or mint leaves. Words like Top, Splash, Float, Muddle or 2 dash work too.</p></div>
+        <label class="fld"><span>Method steps · one per line</span><textarea id="e-p" placeholder="Shake and strain into a coupe glass">${esc(x.p.join("\n"))}</textarea></label>
+        <label class="fld"><span>Garnish</span><input id="e-gar" value="${esc(x.gar)}" placeholder="Lemon twist" autocomplete="off"></label>
+        <div class="sheetfoot" style="padding:18px 0 0"><button class="btn" id="edCancel">Cancel</button><button class="btn solid" id="edSave">Save</button></div>
+        ${d && d.custom ? `<button class="danger" id="edDel">Delete this drink</button>` : d && d.edited ? `<button class="danger" id="edReset">Restore the original spec</button>` : ""}
+        ${d ? `<p class="hint" style="text-align:center">Edits are saved on this phone.</p>` : ""}
+      </div>`;
+    const rows = $("#e-rows", sh);
+    rows.addEventListener("click", e => { const b = e.target.closest(".e-del"); if (b) { b.parentElement.remove(); if (!rows.children.length) rows.insertAdjacentHTML("beforeend", erow()); } });
+    $("#e-add", sh).onclick = () => { rows.insertAdjacentHTML("beforeend", erow()); rows.lastElementChild.querySelector(".e-a").focus(); };
+    const back = () => d ? openDrink(d) : closeSheets(true);
+    $("#edClose", sh).onclick = $("#edCancel", sh).onclick = back;
+    $("#edSave", sh).onclick = () => {
+      const v = {
+        n: $("#e-n", sh).value.trim(), s: $("#e-s", sh).value, sp: $("#e-sp", sh).value, m: $("#e-m", sh).value,
+        g: $("#e-g", sh).value.trim(), gar: $("#e-gar", sh).value.trim() || "—",
+        i: [...rows.children].map(r => [r.querySelector(".e-a").value.trim(), r.querySelector(".e-it").value.trim(), r.querySelector(".e-u").value])
+             .filter(r => r[1]).map(([a, it, u]) => u === "ea" ? [a || "—", it, "ea"] : [a || "—", it]),
+        p: $("#e-p", sh).value.split("\n").map(t => t.trim()).filter(Boolean)
+      };
+      if (!v.n) { $("#e-n", sh).focus(); return; }
+      if (!v.i.length) { rows.querySelector(".e-it").focus(); return; }
+      if (!v.p.length) v.p = [v.m === "Built" ? "Build in glass" : v.m === "Stirred" ? "Stir and strain" : "Shake and strain"];
+      let t = d;
+      if (!t) { t = Object.assign(v, { custom: true, slug: "custom-" + Date.now().toString(36) }); DRINKS.push(t); reindex(); }
+      else if (t.custom) Object.assign(t, v);
+      else { Object.assign(t, v, { edited: true }); edits[t.slug] = clone(v); }
+      saveEdits(); index(t); refresh(); openDrink(t);
+    };
+    const del = $("#edDel", sh), reset = $("#edReset", sh);
+    if (del) del.onclick = () => { if (!confirm(`Delete ${d.n}?`)) return; DRINKS.splice(DRINKS.indexOf(d), 1); reindex(); favs.delete(d.slug); saveFavs(); saveEdits(); refresh(); closeSheets(true); };
+    if (reset) reset.onclick = () => { if (!confirm(`Restore the original ${d.orig.n} spec? Your changes will be lost.`)) return;
+      Object.assign(d, clone(d.orig)); delete d.edited; delete edits[d.slug]; saveEdits(); index(d); refresh(); openDrink(d); };
+    if (!openSheet) show(sh); else swap(sh);
+    if (!d) setTimeout(() => $("#e-n", sh).focus(), 350);
+  }
+  function refresh() { renderSpecs(); renderFavs(); renderPrep(); }
+
+  /* ---------- backup ---------- */
+  $("#bkSave").onclick = async () => {
+    const data = {}; SAVED.forEach(k => data[k] = store.get(k, null));
+    const file = new File([JSON.stringify({ app: "central-cocktail-bible", v: 1, saved: new Date().toISOString(), data }, null, 1)],
+      `cocktail-bible-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Cocktail Bible backup" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $("#bkLoad").onclick = () => $("#bkFile").click();
+  $("#bkFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (j.app !== "central-cocktail-bible" || !j.data) throw 0;
+      if (!confirm("Replace your favorites and edits on this phone with this backup?")) return;
+      SAVED.forEach(k => { if (j.data[k] != null) store.set(k, j.data[k]); });
+      setTimeout(() => location.reload(), 300);
+    } catch { alert("That file isn't a Cocktail Bible backup."); }
+    e.target.value = "";
+  };
 
   /* ---------- boot ---------- */
   renderMenu();
