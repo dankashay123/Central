@@ -38,9 +38,11 @@ input{font:inherit}
 
 /* ── Header ── */
 header.top{padding:calc(var(--st) + 14px) 18px 4px}
-.brand{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:6px}
-.brand img{height:46px;width:auto;display:block}
-.brand .label{font-size:10px;letter-spacing:5px;color:var(--gold2)}
+.brand{display:flex;flex-direction:column;align-items:center;padding:6px 0 10px}
+.brand img{height:42px;width:auto;display:block;opacity:.85}
+.brand .orn{margin:20px 0 0;width:100%;max-width:300px;gap:12px;font-size:10px}
+.apptitle{margin:10px 0 0;font-family:var(--serif);font-weight:600;font-size:31px;line-height:1;letter-spacing:4px;text-transform:uppercase;color:var(--gold3);text-align:center;padding-left:4px;white-space:nowrap}
+.apptitle small{display:block;margin-top:10px;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:4px;color:var(--gold)}
 .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent);opacity:.5;margin:8px 0 2px}
 
 /* ── Views ── */
@@ -219,7 +221,8 @@ nav.tabs button.on{color:var(--gold2)}
 <header class="top">
   <div class="brand">
     <img src="icons/logo.png" alt="Central Bar + Restaurant">
-    <span class="label">Cocktail Bible</span>
+    <div class="orn"><i></i>✦<i></i></div>
+    <h1 class="apptitle">Cocktail Bible<small>Specs · Prep · Menu</small></h1>
   </div>
   <div class="rule"></div>
 </header>
