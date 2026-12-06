@@ -15,11 +15,11 @@
  *   note extra note
  */
 window.SECTIONS = [
+  { id: "fw",   name: "Fall & Winter Seasonals", short: "Seasonal" },
   { id: "sig",  name: "Signature",           short: "Signature" },
   { id: "ico",  name: "Iconic",              short: "Iconic" },
   { id: "new",  name: "New Cocktail Menu",   short: "New Menu" },
   { id: "ss26", name: "Spring / Summer 2026", short: "Spring/Summer" },
-  { id: "fw",   name: "Fall & Winter",       short: "Fall/Winter" },
   { id: "mo",   name: "Monthly Features",    short: "Monthly" },
   { id: "orig", name: "Original Signatures", short: "Originals" },
   { id: "past", name: "Past Menu",           short: "Past Menu" },
