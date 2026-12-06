@@ -34,3 +34,10 @@ The **Current Menu** sections (Craft Creations, Signature Cocktails, Zero Proof)
 - **Swipe Right:** the menu says lemon ginger tea. **The amount isn't written down anywhere.**
 - **Hot Honey Margarita** and **Pretty In Pink:** no measurements anywhere. Hot Honey now offers mango or peach purée.
 - **Lychee Spritz:** the menu adds N/A sparkling blanc. **Spicy Margarita:** the menu adds agave.
+
+## Bar menu (Menu tab)
+The **Menu** tab lists the whole printed menu: Happy Hour (with food), Cocktails, Beer & Seltzer, Wine, Zero Proof and Spirits. Prices are hidden unless you turn on the **Prices** switch. To change an item, edit `menu.js`.
+- **Maker's Mark** is listed twice on the bourbon page, at 15 and 22.
+- **Cruzan:** the rum page reads "Cruzan 137". It's probably Cruzan 151. Check the bottle.
+- **Taittinger Brut** and **Calvados Pierre Huet VS** have no price on the menu.
+- The Happy Hour **Classic Margarita** and **Classic Old Fashioned** have no spec sheet of their own.
