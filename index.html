@@ -212,7 +212,6 @@ nav.tabs button.on{color:var(--gold2)}
 .showprices .mi .pr{display:block}
 .mi .go{flex:none;align-self:center;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:3px 7px}
 .mnote{margin:10px 18px 0;text-align:center;font-size:12px;color:var(--muted);font-style:italic}
-nav.tabs button{font-size:9px;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -277,12 +276,6 @@ nav.tabs button{font-size:9px;letter-spacing:1px}
     <div id="prepList"></div>
   </section>
 
-  <!-- SIDE WORK -->
-  <section class="view" id="v-side">
-    <h2 class="title">Running Side Work</h2>
-    <p class="sub">Tap a task to check it off. Checkmarks reset each day.</p>
-    <div id="sideList"></div>
-  </section>
 </main>
 
 <nav class="tabs" id="tabs">
@@ -291,7 +284,6 @@ nav.tabs button{font-size:9px;letter-spacing:1px}
   <button data-v="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favorites</button>
   <button data-v="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Study</button>
   <button data-v="prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 3h6M10 3v5L5 19a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 8V3"/><path d="M7.5 14h9"/></svg>Prep</button>
-  <button data-v="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 12l2.5 2.5L16 9"/></svg>Side Work</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -489,7 +481,7 @@ nav.tabs button{font-size:9px;letter-spacing:1px}
       </div>
       <div class="block"><span class="label">Method</span><ol class="steps">${d.p.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
       <div class="block"><span class="label">Garnish</span><div class="garn">${prepLink(d.gar)}</div></div>
-      ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}`;
+      `;
   }
 
   function openDrink(d) {
@@ -617,30 +609,6 @@ nav.tabs button{font-size:9px;letter-spacing:1px}
     setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
-  /* ---------- side work ---------- */
-  function renderSide() {
-    const todayIdx = (new Date().getDay() + 6) % 7;   // Monday = 0
-    const dateKey = new Date().toDateString();
-    let done = store.get("side", {});
-    if (done.date !== dateKey) done = { date: dateKey, t: {} };
-    const order = SIDEWORK.map((s, k) => k);
-    order.unshift(...order.splice(todayIdx, 1));
-    $("#sideList").innerHTML = order.map(k => { const s = SIDEWORK[k];
-      const tasks = [["AM", s.am], ["PM", s.pm], ["Daily", SIDEWORK_DAILY]];
-      return `<div class="acc ${k === todayIdx ? "open" : ""}"><button><span class="t"><b>${s.d}${k === todayIdx ? '<span class="pill today">Today</span>' : ""}</b>
-        <span>${k === todayIdx ? "Today's list" : "AM · PM · Dishwasher"}</span></span>
-        <svg class="caret" width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2"><path d="m1 1 6 6 6-6"/></svg></button>
-        <div class="body"><div class="block">${tasks.map(([w, t], j) => {
-          const key = k + "-" + j; const on = k === todayIdx && done.t[key];
-          return `<button class="task ${on ? "on" : ""}" ${k === todayIdx ? `data-task="${key}"` : ""}><span class="box"></span><span class="tt"><b>${w}</b>${esc(t)}</span></button>`;
-        }).join("")}</div></div></div>`;
-    }).join("") + `<div class="foot">Central · Bar + Restaurant</div>`;
-    $("#sideList").querySelectorAll(".acc>button").forEach(b => b.onclick = () => b.parentElement.classList.toggle("open"));
-    $("#sideList").querySelectorAll("[data-task]").forEach(b => b.onclick = () => {
-      done.t[b.dataset.task] = !done.t[b.dataset.task]; store.set("side", done); b.classList.toggle("on");
-    });
-  }
-
   /* ---------- bar menu ---------- */
   const menuState = { sec: "all", q: "" };
   const specByName = n => DRINKS.find(d => !SECT[d.s].archive && d.n.toLowerCase() === n.toLowerCase());
@@ -678,8 +646,8 @@ nav.tabs button{font-size:9px;letter-spacing:1px}
 
   /* ---------- boot ---------- */
   renderMenu();
-  renderSpecs(); renderFavs(); renderPrep(); renderSide(); newDeck();
-  const lastTab = store.get("tab", "specs"); if (lastTab !== "specs") go(lastTab);
+  renderSpecs(); renderFavs(); renderPrep(); newDeck();
+  let lastTab = store.get("tab", "specs"); if (!document.getElementById("v-" + lastTab)) lastTab = "specs"; if (lastTab !== "specs") go(lastTab);
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});

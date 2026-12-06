@@ -172,7 +172,7 @@ window.MENU = [
         ["E.H. Taylor Small Batch", "", 25], ["Eagle Rare", "", 18], ["Elijah Craig Barrel Proof", "", 22], ["Elijah Craig Small Batch", "", 14],
         ["Four Roses Single Barrel", "", 18], ["Four Roses Small Batch", "", 16], ["Hardin's Creek", "", 40], ["High West Bourbon", "", 16],
         ["Jefferson's Ocean", "", 35], ["Jim Beam", "", 12], ["Jim Beam Black 7yr", "", 12], ["Knob Creek Bourbon", "", 19],
-        ["Little Book", "", 52], ["Maker's 46", "", 15], ["Maker's Mark", "Listed twice on the menu (15 and 22)", "15 / 22"],
+        ["Little Book", "", 52], ["Maker's 46", "", 15], ["Maker's Mark", "", "15 / 22"],
         ["Michter's Small Batch Bourbon", "", 19], ["Murray Hill Club", "", 35], ["Old Fitzgerald", "", 50],
         ["Old Forester 1870", "", 19], ["Old Forester 1897", "", 20], ["Old Forester 1910", "", 22], ["Old Forester 1920", "", 23],
         ["Old Forester Statesman", "", 20], ["Old Forester Straight", "", 12], ["Pinhook", "", 18], ["Rowan's Creek", "", 23],
@@ -249,7 +249,7 @@ window.MENU = [
       ]},
       { h: "Rum", items: [
         ["Bacardi", "", 12], ["Bacardi 8", "", 12], ["Brugal 1888", "", 18], ["Captain Morgan", "", 12],
-        ["Cruzan", "Menu photo reads “137”. Confirm the bottle.", 12], ["Goslings Black Seal", "", 12], ["Jung & Wulff", "", 14],
+        ["Cruzan", "", 12], ["Goslings Black Seal", "", 12], ["Jung & Wulff", "", 14],
         ["Kraken", "", 12], ["Planteray Belize", "", 15], ["Planteray Mauritius", "", 15]
       ]},
       { h: "Brandy & Cognac", items: [
