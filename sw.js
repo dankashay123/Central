@@ -1,6 +1,6 @@
 /* Offline cache for the Cocktail Bible.
  * Bump VERSION whenever specs or files change so phones pick up the update. */
-const VERSION = "bible-v8";
+const VERSION = "bible-v9";
 const FILES = [
   "./", "index.html", "data.js", "menu.js", "manifest.webmanifest",
   "icons/logo.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",

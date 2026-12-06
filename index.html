@@ -217,6 +217,9 @@ nav.tabs button.on{color:var(--gold2)}
 .foot{text-align:center;color:var(--dim);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:30px 0 0}
 
 /* ── Bar menu ── */
+.subchips{padding-top:6px}
+.subchips .chip{padding:6px 12px;font-size:11px;border-color:#33302a;color:var(--dim)}
+.subchips .chip.on{background:transparent;border-color:var(--gold);color:var(--gold2)}
 .mtools{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 0;font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
 .ptoggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
 .ptoggle i{width:34px;height:20px;border-radius:10px;background:#3a3731;position:relative;transition:.2s}
@@ -276,6 +279,7 @@ nav.tabs button.on{color:var(--gold2)}
       </div>
     </div>
     <div class="chips" id="menuChips"></div>
+    <div class="chips subchips" id="menuSub" hidden></div>
     <div class="mtools"><span id="mcount"></span><button class="ptoggle" id="ptoggle"><i></i>Prices</button></div>
     <div id="menuList"></div>
   </section>
@@ -692,13 +696,27 @@ nav.tabs button.on{color:var(--gold2)}
   }
 
   /* ---------- bar menu ---------- */
-  const menuState = { sec: "all", q: "" };
+  const menuState = { sec: "all", sub: "all", q: "" };
+  const shortH = h => h.replace(/ (Whiskey|Whisky)$/, "").replace(" & Cognac", "");
+  function renderSub() {
+    const m = MENU.find(x => x.id === menuState.sec), box = $("#menuSub");
+    box.hidden = !(m && m.groups.length > 2);
+    if (box.hidden) return;
+    box.innerHTML = `<button class="chip ${menuState.sub === "all" ? "on" : ""}" data-g="all">All ${esc(m.name)}</button>` +
+      m.groups.map(g => `<button class="chip ${menuState.sub === g.h ? "on" : ""}" data-g="${esc(g.h)}">${esc(shortH(g.h))}</button>`).join("");
+  }
+  $("#menuSub").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    menuState.sub = b.dataset.g; renderSub(); renderMenu();
+    const top = $("#menuList").getBoundingClientRect().top + scrollY - 150;
+    if (scrollY > top) window.scrollTo({ top: Math.max(0, top) });
+  });
   const specByName = n => DRINKS.find(d => !SECT[d.s].archive && d.n.toLowerCase() === n.toLowerCase());
   const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   $("#menuChips").innerHTML = `<button class="chip on" data-m="all">All</button>` + MENU.map(m => `<button class="chip" data-m="${m.id}">${esc(m.name)}</button>`).join("");
   $("#menuChips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
-    menuState.sec = b.dataset.m;
+    menuState.sec = b.dataset.m; menuState.sub = "all"; renderSub();
     $("#menuChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
     renderMenu(); window.scrollTo({ top: 0 });
   });
@@ -710,7 +728,7 @@ nav.tabs button.on{color:var(--gold2)}
     const words = fold(menuState.q).split(/\s+/).filter(Boolean);
     let total = 0;
     const html = MENU.filter(m => menuState.sec === "all" || m.id === menuState.sec).map(m => {
-      const groups = m.groups.map(g => {
+      const groups = m.groups.filter(g => menuState.sub === "all" || m.id !== menuState.sec || g.h === menuState.sub).map(g => {
         const items = g.items.filter(it => { const hay = fold([it[0], it[1], g.h, m.name].join(" ")); return words.every(w => hay.includes(w)); });
         if (!items.length) return "";
         total += items.length;
