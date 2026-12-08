@@ -80,7 +80,7 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .glyph{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold2)}
 .glyph svg{width:22px;height:22px}
 .rowtxt{flex:1;min-width:0}
-.rowname{font-variant-numeric:lining-nums;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowname{font-variant-numeric:lining-nums;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rowmeta{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .onmenu{flex:none;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#17150f;background:var(--gold);border-radius:6px;padding:4px 6px}
 .secthead h3 small{display:block;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);margin-top:2px}
@@ -90,6 +90,8 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .archdiv b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--gold2);letter-spacing:4px;text-transform:uppercase}
 .star{flex:none;color:var(--gold2);font-size:16px;opacity:.9}
 .chev{flex:none;color:var(--dim)}
+@media (max-width:389px){.onmenu{font-size:8px;letter-spacing:1px;padding:3px 5px}.row{gap:10px;padding:12px}.glyph{width:36px;height:36px}}
+@media (max-height:700px){.brand img{height:34px}.brand .orn{margin-top:12px}.apptitle{font-size:27px;letter-spacing:3.5px}.apptitle small{margin-top:8px}}
 .empty{text-align:center;color:var(--muted);padding:50px 30px;font-size:14px;line-height:1.6}
 .empty .big{font-family:var(--serif);font-size:24px;color:var(--gold2);margin-bottom:6px}
 .count{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0;font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
@@ -105,10 +107,10 @@ p.sub{margin:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .fld input:focus,.fld select:focus,.fld textarea:focus,.erow input:focus,.erow select:focus{outline:none;border-color:var(--gold)}
 .two{display:flex;gap:10px}.two .fld{flex:1;min-width:0}
 .erow{display:flex;gap:6px;margin-bottom:8px;align-items:center}
-.erow .e-a{width:76px;flex:none;text-align:center}
-.erow .e-u{width:64px;flex:none;padding:11px 6px;text-align:center}
+.erow .e-a{width:58px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
+.erow .e-u{width:54px;flex:none;padding:11px 2px;text-align:center}
 .erow .e-it{flex:1;min-width:0}
-.erow .e-del{flex:none;width:36px;height:44px;color:var(--dim);font-size:22px}
+.erow .e-del{flex:none;width:28px;height:44px;color:var(--dim);font-size:22px}
 .addrow{width:100%;height:44px;border:1px dashed var(--line);border-radius:12px;color:var(--gold2);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
 .hint{font-size:12px;color:var(--dim);line-height:1.45;margin:6px 2px 0}
 .danger{display:block;margin:18px auto 0;color:#c98a7a;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:8px}
@@ -319,7 +321,7 @@ nav.tabs button.on{color:var(--gold2)}
     <div class="searchwrap">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c5ad82" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search drinks or ingredients" autocomplete="off" autocorrect="off" spellcheck="false">
+        <input id="q" type="search" placeholder="Drink or ingredient" autocomplete="off" autocorrect="off" spellcheck="false">
         <button class="iconbtn" id="filterBtn" aria-label="Filters">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
           <span class="dot"></span>
@@ -335,7 +337,7 @@ nav.tabs button.on{color:var(--gold2)}
     <div class="searchwrap">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c5ad82" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="mq" type="search" placeholder="Search beer, wine, spirits, food" autocomplete="off" autocorrect="off" spellcheck="false">
+        <input id="mq" type="search" placeholder="Search the menu" autocomplete="off" autocorrect="off" spellcheck="false">
       </div>
     </div>
     <div class="chips" id="menuChips"></div>
@@ -516,7 +518,7 @@ nav.tabs button.on{color:var(--gold2)}
   });
 
   /* ---------- search ---------- */
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’.]/g, "");
   const onMenu = d => !SECT[d.s].archive;
   const ALLERGENS = [
     ["Egg", /egg white|egg yolk|whole egg|hibiscus-orange foam/i],
@@ -750,14 +752,21 @@ nav.tabs button.on{color:var(--gold2)}
   $("#filterBtn").onclick = openFilters;
 
   /* ---------- tabs ---------- */
+  // each tab keeps its own scroll position; tapping the tab you're on jumps back to the top
+  const tabScroll = {};
+  let curTab = "specs";
   function go(v) {
+    if (v === curTab && $("#v-" + v).classList.contains("on")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    tabScroll[curTab] = window.scrollY; curTab = v;
     document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: tabScroll[v] || 0 });
     if (v === "favs") renderFavs();
     store.set("tab", v);
   }
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.v); });
+  // scrolling the list puts the keyboard away
+  window.addEventListener("touchmove", () => { const a = document.activeElement; if (a && a.type === "search") a.blur(); }, { passive: true });
 
   /* ---------- study ---------- */
   const study = { sec: "now", mode: "cards", len: 10, deck: [], i: 0, known: 0 };
@@ -823,7 +832,19 @@ nav.tabs button.on{color:var(--gold2)}
 
   /* ---------- quiz ---------- */
   const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [a[k], a[j]] = [a[j], a[k]]; } return a; };
-  const pick = (arr, n, not) => shuffle([...new Set(arr)].filter(x => !not.includes(x))).slice(0, n);
+  // key used to spot near-duplicate answers ("Lime" vs "Lime Juice", "Giffard Orgeat" vs "Orgeat")
+  const qkey = t => norm(t).replace(/\b(giffard|house|fresh|juice|syrup|simple|liqueur|the|a|n\/a|na)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  const close = (a, b) => { const x = qkey(a), y = qkey(b); return !x || !y || x === y || x.includes(y) || y.includes(x); };
+  const pick = (arr, n, not, fuzzy = true) => {
+    const out = [];
+    for (const x of shuffle([...new Set(arr)])) {
+      if (out.length >= n) break;
+      if (not.concat(out).some(y => x === y || (fuzzy && close(x, y)))) continue;
+      out.push(x);
+    }
+    return out;
+  };
+  const buildKey = d => d.i.map(x => qkey(x[1])).sort().join("|");
   const measured = d => d.i.some(x => /\d/.test(x[0]));
   const isNum = a => /^\d*\.?\d+$/.test(a);
   const AMTS = [".25", ".5", ".75", "1", "1.25", "1.5", "1.75", "2", "2.5", "3"];
@@ -833,7 +854,8 @@ nav.tabs button.on{color:var(--gold2)}
     const tries = shuffle(kinds.slice());
     for (const k of tries) {
       if (k === "name") {
-        const same = all.filter(x => x.sp === d.sp).map(x => x.n), other = all.map(x => x.n);
+        const bk = buildKey(d), ok = all.filter(x => x.n !== d.n && buildKey(x) !== bk);
+        const same = ok.filter(x => x.sp === d.sp).map(x => x.n), other = ok.map(x => x.n);
         let wrong = pick(same, 3, [d.n]); if (wrong.length < 3) wrong = wrong.concat(pick(other, 3 - wrong.length, [d.n, ...wrong]));
         return { d, kind: "Name that drink", title: "Which drink is this?", show: "build", answer: d.n, opts: shuffle([d.n, ...wrong]) };
       }
@@ -841,11 +863,12 @@ nav.tabs button.on{color:var(--gold2)}
         const cand = d.i.map((x, ix) => [x, ix]).filter(([x]) => !/^—$/.test(x[0]));
         if (cand.length < 2) continue;
         const [x, ix] = cand[Math.random() * cand.length | 0];
-        const mine = d.i.map(y => y[1].toLowerCase());
+        const mine = d.i.map(y => y[1].toLowerCase()), mineAll = d.i.map(y => y[1]);
         const likeAmt = a => isNum(a) === isNum(x[0]) && (isNum(a) || a.split(" ").pop() === x[0].split(" ").pop());
         const pool = all.flatMap(o => o.i.filter(y => likeAmt(y[0])).map(y => y[1])).filter(n => !mine.includes(n.toLowerCase()));
-        let wrong = pick(pool, 3, [x[1]]);
-        if (wrong.length < 3) wrong = wrong.concat(pick(all.flatMap(o => o.i.map(y => y[1])).filter(n => !mine.includes(n.toLowerCase())), 3 - wrong.length, wrong));
+        let wrong = pick(pool, 3, mineAll);
+        if (wrong.length < 3) wrong = wrong.concat(pick(all.flatMap(o => o.i.map(y => y[1])).filter(n => !mine.includes(n.toLowerCase())), 3 - wrong.length, mineAll.concat(wrong)));
+        if (wrong.length < 3) continue;
         return { d, kind: "What's missing?", title: d.n, show: "build", blank: ix, answer: x[1], opts: shuffle([x[1], ...wrong]) };
       }
       if (k === "amount") {
@@ -854,12 +877,12 @@ nav.tabs button.on{color:var(--gold2)}
         const x = nums[Math.random() * nums.length | 0];
         const right = amtText(x[0]);
         const near = AMTS.filter(a => Math.abs(parseFloat(a) - parseFloat(x[0])) <= 1).map(a => amtText(a));
-        let wrong = pick(near, 3, [right]); if (wrong.length < 3) wrong = wrong.concat(pick(AMTS.map(a => amtText(a)), 3 - wrong.length, [right, ...wrong]));
+        let wrong = pick(near, 3, [right], false); if (wrong.length < 3) wrong = wrong.concat(pick(AMTS.map(a => amtText(a)), 3 - wrong.length, [right, ...wrong], false));
         return { d, kind: "How much?", title: d.n, text: `How much ${x[1]}?`, answer: right, opts: shuffle([right, ...wrong]).sort((a, b) => parseFloat(a.replace("¼", ".25").replace("½", ".5").replace("¾", ".75")) - parseFloat(b.replace("¼", ".25").replace("½", ".5").replace("¾", ".75"))) };
       }
       if (k === "glass") {
         const right = glassOf(d);
-        const wrong = pick(GLASSES.map(g => g[0]).filter(g => DRINKS.some(o => glassOf(o) === g)), 3, [right]);
+        const wrong = pick(GLASSES.map(g => g[0]).filter(g => DRINKS.some(o => glassOf(o) === g)), 3, [right], false);
         if (wrong.length < 3) continue;
         return { d, kind: "Which glass?", title: d.n, answer: right, opts: shuffle([right, ...wrong]) };
       }
@@ -948,7 +971,7 @@ nav.tabs button.on{color:var(--gold2)}
     if (scrollY > top) window.scrollTo({ top: Math.max(0, top) });
   });
   const specByName = n => DRINKS.find(d => !SECT[d.s].archive && d.n.toLowerCase() === n.toLowerCase());
-  const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’.]/g, "").toLowerCase();
   $("#menuChips").innerHTML = `<button class="chip on" data-m="all">All</button>` + MENU.map(m => `<button class="chip" data-m="${m.id}">${esc(m.name)}</button>`).join("");
   $("#menuChips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
