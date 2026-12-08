@@ -191,6 +191,36 @@ nav.tabs button.on{color:var(--gold2)}
 .done .dname{font-size:38px}
 .done p{color:var(--muted);line-height:1.6}
 
+.tag.alg{border-color:#7a5a43;background:rgba(122,90,67,.18);color:#e8c9a8}
+.tag.alg b{color:#c79a72}
+.rowalg{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#b88d68;margin-top:3px}
+.algnote{margin:4px 18px 0;font-size:12px;line-height:1.5;color:var(--dim)}
+.favbtn.icon{width:36px;padding:0;justify-content:center}
+.cbtns{display:flex;gap:16px}
+#printArea{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#111!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;font-family:var(--sans);color:#111}
+  .phead{display:flex;align-items:center;gap:12px;border-bottom:2px solid #a18d69;padding-bottom:8px;margin-bottom:10px}
+  .phead img{height:34px;filter:brightness(.35)}
+  .phead b{display:block;font-family:var(--serif);font-size:22px;letter-spacing:3px;text-transform:uppercase}
+  .phead span{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#555}
+  .pcard{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #ccc;padding:10px 0}
+  .ptop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .ptop h2{margin:0;font-family:var(--serif);font-size:22px;font-weight:700;color:#111}
+  .ptop span{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7a6a4f}
+  .pmeta{font-size:11px;color:#444;margin:2px 0 6px}
+  .pmeta b{color:#8a3b1f}
+  .pcols{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;font-size:11.5px;line-height:1.4}
+  .pcols table{border-collapse:collapse;width:100%;align-self:start}
+  .pcols td{padding:2px 6px 2px 0;vertical-align:top;border-bottom:1px dotted #ddd}
+  .pcols td:first-child{white-space:nowrap;font-weight:700;width:1%}
+  .pcols ol{margin:0;padding-left:16px}
+  .pcols p{margin:4px 0 0}
+}
+
 /* ── Batch ── */
 .batch .bhead{display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px}
 .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -355,6 +385,7 @@ nav.tabs button.on{color:var(--gold2)}
 </nav>
 
 <div class="scrim" id="scrim"></div>
+<div id="printArea"></div>
 <div class="sheet" id="detail" role="dialog" aria-modal="true"></div>
 <div class="sheet" id="filters" role="dialog" aria-modal="true"></div>
 <div class="sheet" id="editor" role="dialog" aria-modal="true"></div>
@@ -468,7 +499,7 @@ nav.tabs button.on{color:var(--gold2)}
   const saveFavs = () => store.set("favs", [...favs]);
 
   /* ---------- state ---------- */
-  const state = { q: "", sec: "all", spirits: new Set(), glasses: new Set(), methods: new Set() };
+  const state = { q: "", sec: "all", spirits: new Set(), glasses: new Set(), methods: new Set(), free: new Set() };
 
   /* ---------- section chips ---------- */
   function chipsHTML(active) {
@@ -487,7 +518,13 @@ nav.tabs button.on{color:var(--gold2)}
   /* ---------- search ---------- */
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const onMenu = d => !SECT[d.s].archive;
-  const index = d => d.hay = norm([d.n, d.aka || "", onMenu(d) ? "on menu current" : "", d.edited || d.custom ? "edited" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1])].join(" "));
+  const ALLERGENS = [
+    ["Egg", /egg white|egg yolk|whole egg|hibiscus-orange foam/i],
+    ["Dairy", /bailey|half & half|\bmilk\b|whipped cream|heavy cream|ice cream|godiva|butterscotch|cream liqueur/i],
+    ["Nuts", /orgeat|falernum|amaretto|frangelico|nocino|almond|hazelnut|walnut|pecan|pistachio|peanut/i]
+  ];
+  const allergensOf = d => { const t = [...d.i.map(x => x[1]), d.gar, ...d.p].join(" "); return ALLERGENS.filter(([, r]) => r.test(t)).map(a => a[0]); };
+  const index = d => (d.alg = allergensOf(d), d.hay = norm([d.n, d.aka || "", onMenu(d) ? "on menu current" : "", d.edited || d.custom ? "edited" : "", d.g, d.gar, d.sp, d.m, d.mo || "", ...d.i.map(x => x[1]), ...d.alg.map(a => "contains " + a)].join(" ")));
   DRINKS.forEach(index);
   $("#q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); renderSpecs(); });
 
@@ -504,7 +541,8 @@ nav.tabs button.on{color:var(--gold2)}
       terms.every(t => d.hay.includes(t)) &&
       (!state.spirits.size || state.spirits.has(d.sp)) &&
       (!state.glasses.size || state.glasses.has(glassOf(d))) &&
-      (!state.methods.size || state.methods.has(methodOf(d))));
+      (!state.methods.size || state.methods.has(methodOf(d))) &&
+      !d.alg.some(a => state.free.has(a)));
   }
 
   function rowHTML(d) {
@@ -513,7 +551,7 @@ nav.tabs button.on{color:var(--gold2)}
     ings = ings.slice(0, 3).map(x => x[1]).join(" · ");
     return `<button class="row" data-id="${d.id}">
       <span class="glyph">${glyph(d)}</span>
-      <span class="rowtxt"><div class="rowname">${esc(d.n)}</div><div class="rowmeta">${esc(ings || d.g)}</div></span>
+      <span class="rowtxt"><div class="rowname">${esc(d.n)}</div><div class="rowmeta">${esc(ings || d.g)}</div>${d.alg.length ? `<div class="rowalg">${d.alg.join(" · ")}</div>` : ""}</span>
       ${onMenu(d) ? '<span class="onmenu">On Menu</span>' : ""}${favs.has(d.slug) ? '<span class="star">★</span>' : ""}
       <svg class="chev" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 2 6 6-6 6"/></svg>
     </button>`;
@@ -532,10 +570,10 @@ nav.tabs button.on{color:var(--gold2)}
 
   function renderSpecs() {
     const list = filtered();
-    const active = state.spirits.size + state.glasses.size + state.methods.size;
+    const active = state.spirits.size + state.glasses.size + state.methods.size + state.free.size;
     $("#filterBtn").classList.toggle("active", active > 0);
     $("#specList").innerHTML = list.length
-      ? `<div class="count"><span>${list.length} drink${list.length === 1 ? "" : "s"}</span><button class="newbtn" data-new>+ New drink</button></div>` + groupedHTML(list)
+      ? `<div class="count"><span>${list.length} drink${list.length === 1 ? "" : "s"}</span><span class="cbtns"><button class="newbtn" data-print>Print</button><button class="newbtn" data-new>+ New drink</button></span></div>` + groupedHTML(list)
       : `<div class="empty"><div class="big">Nothing poured</div>No drinks match your search or filters.</div>`;
   }
 
@@ -549,6 +587,7 @@ nav.tabs button.on{color:var(--gold2)}
     const r = e.target.closest(".row[data-id], [data-open]");
     if (r) { openDrink(DRINKS[+(r.dataset.id ?? r.dataset.open)]); return; }
     if (e.target.closest("[data-new]")) { openEditor(null); return; }
+    if (e.target.closest("[data-print]")) { const l = filtered(); printSpecs(l, state.sec === "all" ? "All specs" : state.sec === "archive" ? "Archive" : SECT[state.sec].name); return; }
     const p = e.target.closest("[data-prep]");
     if (p) { e.preventDefault(); closeSheets(true); goPrep(p.dataset.prep); }
   });
@@ -597,7 +636,8 @@ nav.tabs button.on{color:var(--gold2)}
       ...(d.custom ? [["Added", "By you"]] : d.edited ? [["Edited", "Your version"]] : []),
       ...(d.aka ? [["Spec sheet name", d.aka]] : []),
       ...(d.mo ? [["Monthly", d.mo]] : [])
-    ].map(([k, v]) => `<span class="tag"><b>${k}</b>${esc(v)}</span>`).join("");
+    ].map(([k, v]) => `<span class="tag"><b>${k}</b>${esc(v)}</span>`).join("")
+      + (d.alg.length ? `<span class="tag alg"><b>Contains</b>${d.alg.join(" · ")}</span>` : "");
     return `<div class="tags">${tags}</div>
       <div class="block"><span class="label">Build</span>
         ${d.i.map(([a, it, u]) => `<div class="ing">${amount(a, u)}<div class="iname">${prepLink(it)}</div></div>`).join("")}
@@ -612,7 +652,7 @@ nav.tabs button.on{color:var(--gold2)}
     const on = favs.has(d.slug);
     sh.innerHTML = `<div class="grab"></div>
       <div class="sheethead">
-        <div class="headbtns"><button class="favbtn ${on ? "on" : ""}" id="favToggle">${on ? "★ Saved" : "☆ Save"}</button><button class="favbtn" id="editDrink">✎ Edit</button></div>
+        <div class="headbtns"><button class="favbtn ${on ? "on" : ""}" id="favToggle">${on ? "★ Saved" : "☆ Save"}</button><button class="favbtn" id="editDrink">✎ Edit</button><button class="favbtn icon" id="printDrink" aria-label="Print spec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div>
         <button class="closebtn" aria-label="Close" id="closeDetail"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
       </div>
       <div class="dhead"><span class="label">${SECT[d.s].archive ? "Archive · " : ""}${SECT[d.s].name} · ${esc(d.sp)}</span><h1 class="dname">${esc(d.n)}</h1></div>
@@ -622,6 +662,7 @@ nav.tabs button.on{color:var(--gold2)}
     renderBatch(d, store.get("batchN", 10));
     $("#closeDetail").onclick = () => closeSheets(true);
     $("#editDrink").onclick = () => openEditor(d);
+    $("#printDrink").onclick = () => printSpecs([d], d.n);
     $("#favToggle").onclick = e => {
       favs.has(d.slug) ? favs.delete(d.slug) : favs.add(d.slug); saveFavs();
       const b = e.currentTarget, now = favs.has(d.slug);
@@ -629,6 +670,20 @@ nav.tabs button.on{color:var(--gold2)}
       renderSpecs(); renderFavs();
     };
     if (!openSheet) show(sh); else swap(sh);
+  }
+
+  /* ---------- print ---------- */
+  function printSpecs(list, title) {
+    const pa = $("#printArea");
+    const pamt = (a, u) => /^\d*\.?\d+$/.test(a) ? amtText(a, u) : a;
+    pa.innerHTML = `<header class="phead"><img src="icons/logo.png" alt=""><div><b>Cocktail Bible</b><span>${esc(title)} · ${list.length} spec${list.length === 1 ? "" : "s"}</span></div></header>` +
+      list.map(d => `<article class="pcard">
+        <div class="ptop"><h2>${esc(d.n)}</h2><span>${esc(SECT[d.s].name)}</span></div>
+        <div class="pmeta">${esc(d.g)} · ${esc(d.m)}${d.alg.length ? ` · <b>Contains ${d.alg.join(", ")}</b>` : ""}</div>
+        <div class="pcols"><table>${d.i.map(([a, it, u]) => `<tr><td>${esc(pamt(a, u))}</td><td>${esc(it)}</td></tr>`).join("")}</table>
+        <div><ol>${d.p.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p><i>Garnish:</i> ${esc(d.gar)}</p></div></div>
+      </article>`).join("");
+    setTimeout(() => window.print(), 50);
   }
 
   /* ---------- batch ---------- */
@@ -680,13 +735,15 @@ nav.tabs button.on{color:var(--gold2)}
       ${grp("Base spirit", "spirits", SPIRITS)}
       ${grp("Method", "methods", ["Shaken", "Stirred", "Built"])}
       ${grp("Glass", "glasses", usedGlass)}
+      ${grp("Hide drinks containing", "free", ALLERGENS.map(a => a[0]))}
+      <p class="algnote">Based on the ingredients, garnish and method in each spec. Double-check house syrups and liqueur labels for a serious allergy.</p>
       <div class="sheetfoot"><button class="btn" id="clearF">Clear</button><button class="btn solid" id="applyF">Show <span id="fcount"></span></button></div>`;
     const upd = () => { $("#fcount").textContent = filtered().length + " drinks"; renderSpecs(); };
     sh.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const set = state[b.dataset.k]; set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v);
       b.classList.toggle("on"); upd();
     });
-    $("#clearF").onclick = () => { state.spirits.clear(); state.glasses.clear(); state.methods.clear(); sh.querySelectorAll("[data-k]").forEach(b => b.classList.remove("on")); upd(); };
+    $("#clearF").onclick = () => { state.spirits.clear(); state.glasses.clear(); state.methods.clear(); state.free.clear(); sh.querySelectorAll("[data-k]").forEach(b => b.classList.remove("on")); upd(); };
     $("#applyF").onclick = $("#closeF").onclick = () => closeSheets(true);
     upd(); show(sh);
   }

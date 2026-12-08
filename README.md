@@ -16,3 +16,5 @@ Tap **✎ Edit** on any drink to change its name, section, glass, build, steps o
 
 - **Batch:** every spec sheet ends with a Batch box. Pick a number of servings and each ingredient is multiplied by it, with no water added. Toppers (prosecco, sparkling wine, soda, tonic, ginger beer) plus floats, rinses and muddled fruit are listed as "add per drink".
 - **Quiz:** Study → Quiz asks multiple-choice questions: name the drink, find the missing ingredient, pick the amount, pick the glass. Choose the pool (Menu Only, Archived Drinks, a section, Favorites) and the length (10, 20 or all).
+- **Allergens:** specs are tagged automatically when they contain Egg (egg white, foam), Dairy (Bailey's, half & half, milk, whipped cream, Godiva, butterscotch) or Nuts (orgeat, falernum). The tag appears on the spec and in the list, and Filters → "Hide drinks containing" removes them. The words to match are in `ALLERGENS` in index.html.
+- **Print:** the printer button on a spec prints that one drink. "Print" in the Specs count bar prints everything currently shown, so pick a section or set filters first. On iPhone this opens the share/print sheet, where you can also save a PDF.
