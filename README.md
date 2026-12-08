@@ -11,3 +11,8 @@ A phone app for Central Bar + Restaurant staff with every cocktail spec, the hou
 
 ## Editing on the phone
 Tap **✎ Edit** on any drink to change its name, section, glass, build, steps or garnish, or tap **+ New drink** above the list. Edits are saved on that phone only. To change a spec for everyone, edit `data.js` here. Favorites and edits are stored twice on the phone (localStorage and IndexedDB), so an app update won't erase them. Use **Favorites → Backup** to save a file you can restore later or on another phone.
+
+## Batch & Quiz
+
+- **Batch:** every spec sheet ends with a Batch box. Pick a number of servings and each ingredient is multiplied by it, with no water added. Toppers (prosecco, sparkling wine, soda, tonic, ginger beer) plus floats, rinses and muddled fruit are listed as "add per drink".
+- **Quiz:** Study → Quiz asks multiple-choice questions: name the drink, find the missing ingredient, pick the amount, pick the glass. Choose the pool (Menu Only, Archived Drinks, a section, Favorites) and the length (10, 20 or all).
