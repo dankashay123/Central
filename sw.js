@@ -1,8 +1,8 @@
 /* Offline cache for the Cocktail Bible.
  * Bump VERSION whenever specs or files change so phones pick up the update. */
-const VERSION = "bible-v14";
+const VERSION = "bible-v15";
 const FILES = [
-  "./", "index.html", "data.js", "menu.js", "manifest.webmanifest",
+  "./", "index.html", "data.js", "menu.js", "pdf.js", "manifest.webmanifest",
   "icons/logo.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/CormorantGaramond-normal.woff2", "fonts/CormorantGaramond-italic.woff2", "fonts/Raleway-normal.woff2"
 ];
